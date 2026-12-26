@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Stell</title>
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="back" aria-hidden="true"><canvas id="scene" width="1" height="1"></canvas></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="glass" id="frame" aria-hidden="true"></div>
+<main id="app">
+  <header data-tauri-drag-region>
+    <canvas id="ring" width="176" height="176" aria-hidden="true"></canvas>
+    <h1 data-tauri-drag-region>Stell</h1>
+    <button id="isle" aria-haspopup="dialog" title="Buscar proyectos y acciones (Ctrl+K)"><i></i><span id="now" aria-live="polite"></span><time id="clock"></time></button>
+    <nav>
+      <button class="w" id="side" aria-label="Proyectos y agentes" title="Proyectos y agentes" aria-expanded="true"><svg viewBox="0 0 16 16"><rect x="2" y="2.500" width="12" height="11" rx="2.500"/><path d="M6.500 2.500v11"/></svg></button>
+      <button class="w" id="tty" aria-label="Consola" title="Consola (Ctrl+J)" aria-expanded="false"><svg viewBox="0 0 16 16"><rect x="1.500" y="2.500" width="13" height="11" rx="2.500"/><path d="M4.500 6l2.200 2-2.200 2M8.500 10.500h3"/></svg></button>
+      <button class="w" id="look" aria-label="Configuración" title="Configuración" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.700 1.700 0 0 0 .34 1.870l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.700 1.700 0 0 0-2.880 1.200V21a2 2 0 1 1-4 0v-.09a1.700 1.700 0 0 0-2.910-1.200l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.700 1.700 0 0 0-1.200-2.880H3a2 2 0 1 1 0-4h.09a1.700 1.700 0 0 0 1.200-2.910l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.700 1.700 0 0 0 2.880-1.200V3a2 2 0 1 1 4 0v.09a1.700 1.700 0 0 0 2.880 1.200l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.700 1.700 0 0 0 1.200 2.880H21a2 2 0 1 1 0 4h-.09a1.700 1.700 0 0 0-1.510 1z"/></svg></button>
+      <button class="w" id="min" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="w" id="max" aria-label="Agrandar" title="Agrandar"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.500"/></svg></button>
+      <button class="w x" id="close" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 12 12"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg></button>
+    </nav>
+  </header>
+  <div class="body">
+    <aside class="panel" id="panel">
+      <section class="projects" aria-labelledby="tp">
+        <div class="top"><h2 id="tp">Proyectos</h2><button class="plus" id="new" aria-label="Crear proyecto" title="Crear proyecto" aria-expanded="false"><svg viewBox="0 0 12 12"><path d="M6 1.500v9M1.500 6h9"/></svg></button></div>
+        <form id="np" hidden>
+          <input id="nn" maxlength="60" placeholder="Nombre" aria-label="Nombre del proyecto" spellcheck="false" autocomplete="off">
+          <input id="nr" placeholder="Carpeta (opcional)" aria-label="Carpeta del proyecto" spellcheck="false" autocomplete="off">
+          <small id="nh">Si la dejas vacía, la creo en C:\Proyectos.</small>
+          <div class="row"><button class="pill go">Crear</button><button type="button" class="pill" id="nx">Cancelar</button></div>
+        </form>
+        <ul id="plist"></ul>
+      </section>
+      <section class="chats" aria-labelledby="tch"><div class="top"><h2 id="tch">Chats</h2><button class="plus" id="cnew" aria-label="Empezar un chat nuevo" title="Empezar un chat nuevo (Ctrl+N)"><svg viewBox="0 0 12 12"><path d="M6 1.500v9M1.500 6h9"/></svg></button></div><ul id="clist"></ul></section>
+      <section class="agents" aria-labelledby="ta"><div class="top"><h2 id="ta">Agentes</h2></div><ul id="alist"></ul></section>
+      <section class="use" id="use" aria-labelledby="tu">
+        <div class="top"><h2 id="tu">Claude</h2><span id="model"></span></div>
+        <div class="m" id="uctx"><span>Contexto</span><b></b><i role="meter" aria-label="Contexto libre" aria-valuemin="0" aria-valuemax="100"><u></u></i></div>
+        <div class="m" id="u5h"><span>Sesión</span><b></b><i role="meter" aria-label="Uso que queda en la sesión de 5 horas" aria-valuemin="0" aria-valuemax="100"><u></u></i></div>
+        <div class="m" id="u7d"><span>Semana</span><b></b><i role="meter" aria-label="Uso que queda en la semana" aria-valuemin="0" aria-valuemax="100"><u></u></i></div>
+      </section>
+      <section class="pc" aria-labelledby="tc">
+        <div class="top"><h2 id="tc">Equipo</h2></div>
+        <div class="duo">
+          <div class="m" id="mcpu"><span>CPU</span><b></b><i role="meter" aria-label="Procesador" aria-valuemin="0" aria-valuemax="100"><u></u></i></div>
+          <div class="m" id="mram"><span>RAM</span><b></b><i role="meter" aria-label="Memoria" aria-valuemin="0" aria-valuemax="100"><u></u></i></div>
+          <div class="m" id="mdisk"><span>Disco</span><b></b><i role="meter" aria-label="Disco" aria-valuemin="0" aria-valuemax="100"><u></u></i></div>
+          <div class="m net" id="mnet"><span>Red</span><b></b><svg viewBox="0 0 59 20" preserveAspectRatio="none" role="img" aria-label="Descarga de los últimos dos minutos"><path class="fill"/><path class="line" vector-effect="non-scaling-stroke"/></svg></div>
+        </div>
+      </section>
+    </aside>
+    <div class="stage">
+      <div class="work" id="work">
+        <section class="claude" aria-label="Conversación">
+          <div class="logs" id="logs">
+            <div class="hero" id="hero"><canvas id="core" width="352" height="352" aria-hidden="true"></canvas><p class="hi" id="hi"></p><p id="where"></p><div class="ideas" id="ideas"></div></div>
+          </div>
+          <div class="note" id="alerta" role="alert" hidden></div>
+          <div class="note" id="note" hidden></div>
+          <div class="under"><p class="glass hint" id="hint" role="status" hidden></p><ul class="glass cmds" id="cmds" role="listbox" aria-label="Comandos" hidden></ul></div>
+          <form class="glass" id="f"><div class="files" id="files" hidden></div><button type="button" id="clip" aria-label="Adjuntar archivos" title="Adjuntar archivos. Alt+V pega una captura o lo que copiaste"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14.500 8.300l-5.700 5.700a3.500 3.500 0 0 1-5-5l6-6a2.300 2.300 0 0 1 3.300 3.300l-5.900 5.900a1.100 1.100 0 0 1-1.600-1.600L11 5.200"/></svg></button><input type="file" id="fpick" multiple hidden><textarea id="in" rows="1" spellcheck="false" aria-label="Mensaje para Stell" placeholder="Escríbele a Stell o usa / para los comandos"></textarea><button type="button" id="mic" aria-label="Mantén presionado para hablar" title="Mantén presionado para hablar. También con la barra espaciadora"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6.500" y="2" width="5" height="8.500" rx="2.500"/><path d="M3.800 8.500a5.200 5.200 0 0 0 10.400 0M9 13.700V16"/></svg></button><button type="button" id="stop" hidden>Detener</button></form>
+        </section>
+        <div class="crews" id="crews" hidden></div>
+      </div>
+      <div class="split" id="split" role="separator" aria-orientation="horizontal" aria-label="Alto de la consola" tabindex="0" hidden></div>
+      <section class="glass ps" id="ps" aria-label="Consolas" hidden><div class="bar"><div class="tabs" id="tabs" role="tablist"></div><button class="ico" id="add" aria-label="Abrir otra consola" title="Abrir otra consola" aria-expanded="false"><svg viewBox="0 0 12 12"><path d="M6 1.500v9M1.500 6h9"/></svg></button><span class="gap"></span><button id="go"></button><button id="cls">Limpiar</button><button id="many" hidden>Ver todas</button><button class="ico" id="hide" aria-label="Ocultar la consola" title="Ocultar la consola"><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></button></div><div id="xterm"></div><div class="menu" id="menu" hidden></div></section>
+    </div>
+  </div>
+</main>
+<div class="glass hola" id="hola" role="dialog" aria-label="Bienvenida" hidden><header><img src="logo.svg" alt=""><span id="holan"></span></header><div id="holab"></div><div class="hfoot" id="holaf"></div></div><button class="pill go" id="holav" hidden>Volver a la bienvenida</button>
+<div class="glass find" id="find" role="dialog" aria-label="Buscar proyectos y acciones" hidden>
+  <input id="q" placeholder="Buscar proyectos y acciones" aria-label="Buscar proyectos y acciones" spellcheck="false" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hits">
+  <ul id="hits" role="listbox"></ul>
+</div>
+<div class="glass set" id="set" role="dialog" aria-label="Configuración" hidden>
+  <nav id="setn" class="setn" role="tablist" aria-orientation="vertical"><h2>Configuración</h2><button role="tab" value="voz" aria-controls="p-voz"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6.500" y="2" width="5" height="8.500" rx="2.500"/><path d="M3.800 8.500a5.200 5.200 0 0 0 10.400 0M9 13.700V16"/></svg>Voz</button><button role="tab" value="modelo" aria-controls="p-modelo"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="4.500" y="4.500" width="9" height="9" rx="2.200"/><path d="M7 2v2.500M11 2v2.500M7 13.500V16M11 13.500V16M2 7h2.500M2 11h2.500M13.500 7H16M13.500 11H16"/></svg>Modelo</button><button role="tab" value="memoria" aria-controls="p-memoria"><svg viewBox="0 0 18 18" aria-hidden="true"><ellipse cx="9" cy="4.500" rx="5.500" ry="2.300"/><path d="M3.500 4.500v9c0 1.300 2.500 2.300 5.500 2.300s5.500-1 5.500-2.300v-9M3.500 9c0 1.300 2.500 2.300 5.500 2.300s5.500-1 5.500-2.300"/></svg>Memoria</button><button role="tab" value="respaldo" aria-controls="p-respaldo"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.500 13.500a3.500 3.500 0 0 1-.4-7A4.500 4.500 0 0 1 13.700 7a3.200 3.200 0 0 1-.4 6.500"/><path d="M9 15V9M6.800 11L9 8.800 11.200 11"/></svg>Respaldo</button><button role="tab" value="permisos" aria-controls="p-permisos"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2l5.500 2v4.500c0 3.500-2.300 6-5.500 7.500-3.200-1.500-5.500-4-5.500-7.500V4z"/><path d="M6.500 9l1.800 1.800L11.700 7"/></svg>Permisos</button><button role="tab" value="agentes" aria-controls="p-agentes"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="2.500"/><circle cx="4" cy="13" r="2"/><circle cx="14" cy="13" r="2"/><path d="M7.700 7.200L5 11.200M10.300 7.200L13 11.200"/></svg>Agentes</button><button role="tab" value="apariencia" aria-controls="p-apariencia"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.200s4.700 5 4.700 8.300a4.700 4.700 0 0 1-9.400 0C4.300 7.200 9 2.200 9 2.200z"/></svg>Apariencia</button></nav>
+  <button class="ico" id="setx" aria-label="Cerrar configuración" title="Cerrar"><svg viewBox="0 0 12 12"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg></button>
+  <div class="setb" id="setb">
+    <section class="pane" id="p-voz" role="tabpanel"><h3>Voz</h3>
+      <div class="box"><label class="opt"><span>Micrófono siempre activo<small>Di «Stell» y te atiendo. El audio no sale de tu equipo</small></span><input type="checkbox" role="switch" id="v1"></label><label class="opt"><span>Seguir la conversación<small>Tras responderte, te escucho 8 segundos sin que digas mi nombre</small></span><input type="checkbox" role="switch" id="v7"></label><label class="opt"><span>Leer las respuestas<small>Solo cuando me hablas. No gasta tokens</small></span><input type="checkbox" role="switch" id="v2"></label></div>
+      <div class="box"><label class="opt">¿Cómo quieres que te llame?<input id="v3" maxlength="40" spellcheck="false" autocomplete="off"></label>
+      <label class="opt">Mi voz<select id="v4"></select></label>
+      <label class="opt"><span>Silencio antes de responder<small id="v8n"></small></span><input type="range" id="v8" min="1" max="5" step="0.5"></label></div>
+      <div class="row"><button class="pill" id="v5">Escuchar mi voz</button><button class="pill" id="v6">Editar palabras clave</button></div>
+      <p class="tip">Para interrumpirme di «Stell», «para» o «espera». También puedes pulsar Escape.</p></section>
+    <section class="pane" id="p-modelo" role="tabpanel" hidden><h3>Modelo</h3>
+      <div class="box"><label class="opt"><span>Qué modelo uso<small>En automático, cada chat cambia según lo que le pidas</small></span><select id="mo"></select></label><label class="opt" id="mo2"><span>Para el día a día<small>Conversar, buscar y ordenar</small></span><select id="mod"></select></label><label class="opt" id="mo3"><span>Para programación y diseño<small>Se activa al detectar código, páginas o aplicaciones</small></span><select id="moc"></select></label></div>
+      <p class="tip">Detectar el modo no gasta tokens. Para cambiar solo un chat, escribe /model y el nombre; con /model auto vuelve a elegir solo.</p></section>
+    <section class="pane" id="p-memoria" role="tabpanel" hidden><h3>Memoria</h3>
+      <p class="tip">Otro agente resume lo hablado cada minuto y al cambiar de chat. Al empezar solo cargo este resumen y tus últimos mensajes: 2000 tokens como máximo, aunque cambies de cuenta o de orquestador.</p>
+      <div class="box mem"><div class="m"><span id="memn"></span><b></b><i id="memb"><u></u></i></div><pre id="memt" tabindex="0" aria-label="Memoria comprimida"></pre></div>
+      <div class="row"><button class="pill go" id="memgo">Guardar ahora</button><button class="pill" id="memo">Abrir carpeta</button></div><p class="tip" id="mems" role="status"></p><div class="box"><label class="opt"><span>Ver mis chats en la aplicación de Claude<small id="lks"></small></span><input type="checkbox" role="switch" id="lk"></label><div class="opt"><span>Traer chats de Claude<small>Copia aquí una conversación que ya tengas en su aplicación</small></span><button class="pill" id="otb">Elegir</button></div><ul id="otl" hidden></ul></div><div class="box"><label class="opt"><span>Usar complementos de mi cuenta<small>Suma conectores y skills de Claude. Cada chat nuevo gasta unos 40 mil tokens más</small></span><input type="checkbox" role="switch" id="memf"></label></div></section>
+    <section class="pane" id="p-respaldo" role="tabpanel" hidden><h3>Respaldo</h3>
+      <p class="tip">Usa repositorios privados de GitHub. En otra computadora, conecta el de la memoria: ahí está la lista de los demás.</p>
+      <div class="box copy"><div class="opt"><span>Cuentas y copias<small id="hls">Comprobando…</small></span><button class="pill" id="hlgo">Comprobar ahora</button></div></div>
+      <div class="box copy"><div class="opt"><span>Memoria<small id="cps">Guarda tu memoria y tus chats en un repositorio privado, para tenerlos en otra computadora</small></span><button class="pill" id="cpnew">Crear repositorio</button></div><form class="row" id="cpf"><input id="cpu" placeholder="Enlace del repositorio" aria-label="Enlace del repositorio de GitHub" spellcheck="false" autocomplete="off"><button class="pill go">Conectar</button></form><div class="row" id="cpon" hidden><button class="pill" id="cprenew" hidden>Pasar a uno limpio</button><button class="pill" id="cpgo">Copiar ahora</button><button class="pill" id="cpoff">Dejar de copiar</button></div></div><div class="box copy"><div class="opt"><span>Documentos<small id="dcs">Informes, imágenes y archivos que quieras conservar. Puedes conectar varios</small></span><button class="pill" id="dcnew">Crear repositorio</button></div><ul id="dcl" class="rl"></ul><form class="row" id="dcf"><input id="dcu" placeholder="Enlace del repositorio" aria-label="Enlace del repositorio de documentos" spellcheck="false" autocomplete="off"><button class="pill go">Conectar</button></form></div>
+      <div class="box copy"><div class="opt"><span>Proyectos<small id="prs">El código de cada proyecto, en su propio repositorio</small></span></div><ul id="prl" class="rl"></ul></div></section>
+    <section class="pane" id="p-permisos" role="tabpanel" hidden><h3>Permisos</h3>
+      <div class="cards" id="perm" role="group" aria-label="Cómo trabaja Stell"><button value="todo"><b>Hacer todo sin preguntar</b><small>Ejecuta comandos y cambia archivos directamente.</small></button><button value="preguntar"><b>Preguntarme antes</b><small>Te muestra cada acción y espera tu sí.</small></button></div>
+      <p class="tip" id="adm"></p></section>
+    <section class="pane" id="p-agentes" role="tabpanel" hidden><h3>Agentes</h3>
+      <div class="box"><label class="opt"><span>Quién dirige<small>Conversa contigo y reparte las tareas</small></span><select id="boss"></select></label></div>
+      <p class="tip" id="bossn" hidden>Con otro orquestador, Stell conversa y trabaja con sus propias herramientas. Los paneles de subagentes y los límites de uso solo funcionan con Claude.</p>
+      <p class="tip">Lo normal va a los agentes, lo pesado al suborquestador, y los de apoyo entran cuando los demás se quedan sin cuota. Claude queda para el final. Si uno demora demasiado, Stell lo detiene y sigue el próximo. Lo que se les encarga sale hacia esa empresa, y algunos planes gratuitos lo usan para entrenar. Entra con tu cuenta en cada programa o usa una API key. La clave se cifra con tu cuenta de Windows y no se vuelve a mostrar.</p>
+      <ul id="agl"></ul>
+      <details class="box more"><summary>Agregar otro agente</summary><form id="af"><input id="a1" maxlength="40" placeholder="Nombre, por ejemplo OpenCode" aria-label="Nombre" autocomplete="off" spellcheck="false"><input id="a2" placeholder="Comando, por ejemplo opencode run" aria-label="Comando" autocomplete="off" spellcheck="false"><input id="a3" placeholder="Variable de su clave, por ejemplo OPENAI_API_KEY" aria-label="Variable de su clave" autocomplete="off" spellcheck="false"><button class="pill go">Agregar</button><small id="am" role="status"></small></form></details></section>
+    <section class="pane" id="p-apariencia" role="tabpanel" hidden><h3>Apariencia</h3>
+      <div class="pal" id="pal" role="group" aria-label="Paleta de colores"></div>
+      <div class="box"><div class="opt">Detrás del vidrio<div class="seg" role="group" aria-label="Detrás del vidrio"><button id="s1">Mi pantalla</button><button id="s2">Una foto</button></div></div>
+      <div class="opt">Tono<div class="sw" id="sw"></div></div>
+      <label class="opt">Transparencia<input type="range" id="r1" min="10" max="95"></label>
+      <label class="opt">Desenfoque<input type="range" id="r2" min="0" max="24"></label>
+      <label class="opt">Curvatura del borde<input type="range" id="r3" min="0" max="160"></label></div>
+      <button class="pill" id="pick" hidden>Elegir foto</button><input type="file" id="file" accept="image/*" hidden>
+      <div class="box"><label class="opt" id="liveRow"><span>Fondo al instante<small>Stell no se ve al compartir pantalla</small></span><input type="checkbox" role="switch" id="c1"></label><label class="opt"><span>Resaltar datos en la consola<small>IP, rutas, errores y cifras</small></span><input type="checkbox" role="switch" id="c3"></label><label class="opt"><span>Modo ligero<small>Sin vidrio, para gastar menos</small></span><input type="checkbox" role="switch" id="c2"></label></div></section>
+  </div>
+</div>
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="color.js"></script>
+<script src="ring.js"></script>
+<script src="glass.js"></script>
+<script src="riesgo.js"></script>
+<script src="app.js"></script>
+<script src="cuidado.js"></script>
+<script src="bienvenida.js"></script>
+<script src="agentes.js"></script>
+<script src="consola.js"></script>
+<script src="adjuntos.js"></script>
+<script src="modelo.js"></script>
+<script src="oido.js"></script>
+<script src="decir.js"></script>
+<script src="voz.js"></script>
+<script src="pc.js"></script>
+</body>
+</html>

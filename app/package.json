@@ -1,0 +1,15 @@
+{
+  "name": "stell",
+  "private": true,
+  "version": "0.7.0",
+  "scripts": {
+    "tauri": "tauri",
+    "vendor": "node vendor.mjs",
+    "build": "node vendor.mjs && tauri build --no-bundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0"
+  }
+}

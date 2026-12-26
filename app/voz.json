@@ -1,0 +1,63 @@
+{
+  "espera_segundos": 3,
+  "leer_respuestas": true,
+  "palabras": [
+    "stell",
+    "stel",
+    "estel",
+    "estell",
+    "stella",
+    "estela",
+    "stela",
+    "still",
+    "estil",
+    "steel",
+    "estelle",
+    "stelle"
+  ],
+  "respuestas": [
+    "Ya voy con eso.",
+    "Entendido, ahora lo hago.",
+    "Dale, lo veo.",
+    "Voy, dame un momentito.",
+    "Claro, ahora mismo.",
+    "Mmm, a ver, déjame revisar.",
+    "¡A la orden!",
+    "Perfecto, me pongo en eso.",
+    "Ahora voy{trato}."
+  ],
+  "saludos": [
+    "oye",
+    "hola",
+    "hey",
+    "ey",
+    "ok",
+    "eh",
+    "buenas",
+    "buenos días",
+    "buenas tardes",
+    "buenas noches",
+    "escucha",
+    "disculpa",
+    "qué tal",
+    "ya"
+  ],
+  "siempre_activo": false,
+  "trato": "",
+  "voz": "Natural",
+  "seguir_conversacion": true,
+  "pronunciacion": {
+    "stell": "estél"
+  },
+  "vocabulario": [
+    "framework",
+    "backend",
+    "frontend",
+    "commit",
+    "tokens",
+    "PowerShell",
+    "Codex",
+    "Antigravity",
+    "Claude"
+  ]
+}

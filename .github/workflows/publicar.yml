@@ -1,0 +1,31 @@
+name: Publicar
+# Al subir una etiqueta como v0.7.0, compila Stell y deja el ejecutable en Releases.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compilar
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+      - name: Probar
+        working-directory: app/src-tauri
+        run: cargo test --release
+      - name: Publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Copy-Item app/src-tauri/target/release/stell.exe Stell.exe
+          (Get-FileHash Stell.exe -Algorithm SHA256).Hash.ToLower() + "  Stell.exe" | Out-File Stell.exe.sha256 -Encoding ascii
+          gh release create $env:GITHUB_REF_NAME Stell.exe Stell.exe.sha256 --title "Stell $env:GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,17 @@
+# Se bajan o se generan
+/voz/
+/modelos/
+node_modules/
+target/
+app/ui/vendor/
+app/src-tauri/gen/
+# Los ejecutables van en Releases
+*.exe
+# Maquetas viejas
+/adelors-interfaz.html
+/mapa-adelors.html
+/maqueta-interfaz.html
+/logo/propuestas*.html
+__pycache__/
+*.log
+.env*
